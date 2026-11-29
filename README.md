@@ -24,7 +24,7 @@ Demo credentials, for synthetic data only:
 | Clinician | `user` | `password` | `/cases` |
 | Admin | `admin` | `password` | `/facilities` |
 
-"Continue as Clinician" on the overview starts the Clinician session without the form. Admin access always uses the login form. The Log In menu opens that form as Clinician or as Admin. A Clinician session can open the overview, the case board, and case records. An Admin session can open the overview, facilities, capacity planning, governance, and illness settings. The header names the illness being shown. Only colorectal screening (FIT) has cases in the synthetic file. Other illness requirements stay in the browser.
+"Continue as Clinician" on the overview starts the Clinician session without the form. Admin access always uses the login form. The Login (Demo) menu opens that form as Clinician or as Admin. A Clinician session can open the overview, the case board, and case records. An Admin session can open the overview, facilities, capacity planning, governance, and illness settings. The header names the illness being shown. Only colorectal screening (FIT) has cases in the synthetic file. Other illness requirements stay in the browser.
 
 ## Accounts and workspaces
 

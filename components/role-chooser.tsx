@@ -212,10 +212,12 @@ export function HeroActions({ role }: { role: Role | null }) {
   const secondary = `rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-medium text-slate-800 shadow-sm transition hover:bg-slate-50 ${focus}`;
   const blue = `rounded-full border border-blue-200 bg-blue-50 px-6 py-3 text-sm font-medium text-blue-800 shadow-sm transition hover:bg-blue-100 ${focus}`;
   return (
-    <div className="mb-3 flex flex-wrap items-center justify-center gap-3">
-      <RoleChooserButton role={role} label="Open demo" className={primary} />
-      <a href="#pathway" className={secondary}>Explore the pathway</a>
-      <LoginMenu className={blue} />
+    <div className="mb-3 flex flex-col items-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <RoleChooserButton role={role} label="Open demo" className={primary} />
+        <a href="#pathway" className={secondary}>Explore the pathway</a>
+        <LoginMenu className={blue} />
+      </div>
       <AccountEntry />
     </div>
   );
@@ -226,7 +228,7 @@ function LoginMenu({ className }: { className: string }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const label = locale === "ar" ? "دخول" : "Log In";
+  const label = locale === "ar" ? "دخول (تجريبي)" : "Login (Demo)";
   const asUser = locale === "ar" ? "كالفريق السريري" : "As clinician";
   const asAdmin = locale === "ar" ? "كمسؤول" : "As admin";
 
