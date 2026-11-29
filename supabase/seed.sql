@@ -1,0 +1,4 @@
+-- No people and no cases are inserted here.
+-- A workspace loads the synthetic cohort from Settings → Data inside the app,
+-- which copies lib/cases.ts into that organisation.
+-- TODO(team): confirm onshore hosting (ADHICS) before any real pilot.

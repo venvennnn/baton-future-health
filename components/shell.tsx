@@ -4,6 +4,9 @@ import { AccessNotice } from "@/components/access-notice";
 import { kpis } from "@/lib/analytics";
 import { entryHref } from "@/lib/access";
 import { logout } from "@/app/login/actions";
+import { signOutWorkspace } from "@/lib/workspace/actions";
+import { WorkspaceSwitcher } from "@/components/workspace/switcher";
+import { WORKSPACE_BANNER } from "@/lib/accounts/flag";
 import { useDemo } from "@/components/providers";
 import { CASE_FILE_ILLNESS_ID } from "@/lib/illnesses";
 import { useWalkthrough } from "@/components/walkthrough";
@@ -52,12 +55,20 @@ const COPY = {
   },
 } as const;
 
-export function Shell({ role, children }: { role: Role | null; children: React.ReactNode }) {
+export interface WorkspaceShellData {
+  orgId: string;
+  orgName: string;
+  orgs: { id: string; name: string }[];
+  overdue: number;
+  pathwayName: string;
+}
+
+export function Shell({ role, children, workspace = null, accountBanner = false }: { role: Role | null; children: React.ReactNode; workspace?: WorkspaceShellData | null; accountBanner?: boolean }) {
   const pathname = usePathname();
   const { cases, locale, setLocale, activeIllness } = useDemo();
   const tour = useWalkthrough();
   const text = COPY[locale];
-  const overdue = kpis(cases).overdue;
+  const overdue = workspace ? workspace.overdue : kpis(cases).overdue;
   const links = role === "user"
     ? [
         { href: "/", label: text.overview },
@@ -75,7 +86,7 @@ export function Shell({ role, children }: { role: Role | null; children: React.R
 
   return (
     <div className="min-h-screen bg-[#fafbfc] text-slate-800" lang={locale}>
-      <div data-tour="demo-banner" className="bg-amber-50 px-4 py-1 text-center text-[11px] font-medium text-amber-800">{text.banner}</div>
+      <div data-tour="demo-banner" className="bg-amber-50 px-4 py-1 text-center text-[11px] font-medium text-amber-800">{workspace || accountBanner ? WORKSPACE_BANNER : text.banner}</div>
       <header className="sticky top-0 z-50 w-full border-b border-slate-200/70 bg-[#fafbfc]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="Baton Home">
@@ -113,8 +124,9 @@ export function Shell({ role, children }: { role: Role | null; children: React.R
             {role ? (
               <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-800">{role === "user" ? text.user : text.admin}</span>
             ) : null}
+            {workspace ? <WorkspaceSwitcher orgs={workspace.orgs} orgId={workspace.orgId} /> : null}
             {role ? (
-              <form action={logout}>
+              <form action={workspace ? signOutWorkspace : logout}>
                 <button type="submit" className="rounded-lg px-2 py-2 text-xs font-semibold text-slate-700 hover:text-slate-950">{text.logout}</button>
               </form>
             ) : null}
@@ -125,10 +137,14 @@ export function Shell({ role, children }: { role: Role | null; children: React.R
         </div>
         <div className="border-t border-slate-200/80">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 text-sm sm:px-6 lg:px-8">
-            <p className="text-slate-800">
-              <span className="font-semibold text-slate-950">{text.showing}</span> {activeIllness.name} · {activeIllness.test}
-              {activeIllness.id === CASE_FILE_ILLNESS_ID ? null : <span className="mt-0.5 block text-xs font-normal text-slate-600">{text.fileNote}</span>}
-            </p>
+            {workspace ? (
+              <p className="text-slate-800"><span className="font-semibold text-slate-950">{text.showing}</span> {workspace.pathwayName}</p>
+            ) : (
+              <p className="text-slate-800">
+                <span className="font-semibold text-slate-950">{text.showing}</span> {activeIllness.name} · {activeIllness.test}
+                {activeIllness.id === CASE_FILE_ILLNESS_ID ? null : <span className="mt-0.5 block text-xs font-normal text-slate-600">{text.fileNote}</span>}
+              </p>
+            )}
           </div>
         </div>
       </header>
@@ -144,9 +160,18 @@ export function Shell({ role, children }: { role: Role | null; children: React.R
             <span>Synthetic coordination workspace. Not a live clinical system.</span>
           </div>
           <div className="flex gap-6">
-            <Link href={entryHref(role, "/governance")} className="hover:text-slate-950">Governance</Link>
-            <Link href={entryHref(role, "/governance#audit")} className="hover:text-slate-950">Audit notes</Link>
-            <Link href={entryHref(role, "/governance#safety")} className="hover:text-slate-950">Limits</Link>
+            {workspace || accountBanner ? (
+              <>
+                <Link href="/terms" className="hover:text-slate-950">Terms</Link>
+                <Link href="/privacy" className="hover:text-slate-950">Privacy</Link>
+              </>
+            ) : (
+              <>
+                <Link href={entryHref(role, "/governance")} className="hover:text-slate-950">Governance</Link>
+                <Link href={entryHref(role, "/governance#audit")} className="hover:text-slate-950">Audit notes</Link>
+                <Link href={entryHref(role, "/governance#safety")} className="hover:text-slate-950">Limits</Link>
+              </>
+            )}
           </div>
         </div>
       </footer>

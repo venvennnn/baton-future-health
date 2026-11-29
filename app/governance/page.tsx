@@ -1,3 +1,5 @@
+import { WorkspaceGovernance } from "@/components/workspace/screens";
+import { resolveSource } from "@/lib/data/resolve";
 import { DemoSessionAudit } from "@/components/demo-audit";
 import { entryHref } from "@/lib/access";
 import { getCase } from "@/lib/cases";
@@ -8,8 +10,15 @@ import { MODEL_CARD, RISK_WEIGHTS } from "@/lib/risk";
 import { estimateImpact } from "@/lib/sim/calibration";
 import { buildCohort } from "@/lib/sim/model";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export default async function GovernancePage() {
+  const resolved = await resolveSource();
+  if (resolved.kind === "anonymous") redirect("/account/login?next=/governance");
+  if (resolved.kind === "workspace") {
+    if (resolved.role !== "admin") redirect("/cases");
+    return <WorkspaceGovernance orgId={resolved.orgId} />;
+  }
   await requireRole("admin");
   const demo = getCase("FIT-26771");
   const evidence = estimateImpact(buildCohort(26771, 2500, true), 8, 26771).evidence;
