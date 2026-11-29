@@ -1,6 +1,7 @@
 "use client";
 
 import { issueUserDemo, logout } from "@/app/login/actions";
+import { AccountEntry } from "@/components/account-entry";
 import { useDemo } from "@/components/providers";
 import type { Role } from "@/lib/session";
 import Link from "next/link";
@@ -215,6 +216,7 @@ export function HeroActions({ role }: { role: Role | null }) {
       <RoleChooserButton role={role} label="Open demo" className={primary} />
       <a href="#pathway" className={secondary}>Explore the pathway</a>
       <LoginMenu className={blue} />
+      <AccountEntry />
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import { canAccess, roleForPath } from "@/lib/access";
+import { accountsEnabled } from "@/lib/accounts/flag";
+import { accountMiddleware } from "@/lib/supabase/middleware";
 import { SESSION_COOKIE, readSessionToken, sessionCookieOptions } from "@/lib/session";
 import { sessionSecret } from "@/lib/session-secret";
 import { NextResponse, type NextRequest } from "next/server";
@@ -13,6 +15,10 @@ function redirectTo(request: NextRequest, pathname: string, params: Record<strin
 }
 
 export async function middleware(request: NextRequest) {
+  if (accountsEnabled()) {
+    const account = await accountMiddleware(request);
+    if (account) return account;
+  }
   const { pathname } = request.nextUrl;
   const secret = sessionSecret();
   const token = request.cookies.get(SESSION_COOKIE)?.value;
