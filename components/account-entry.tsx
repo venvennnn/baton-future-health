@@ -9,9 +9,9 @@ const link = "rounded-full border border-slate-300 bg-white px-6 py-3 text-sm fo
 export function AccountEntry() {
   if (!accountsEnabled()) return null;
   return (
-    <>
+    <div className="flex flex-wrap items-center justify-center gap-3">
       <Link href="/signup" className={link}>Create a workspace</Link>
       <Link href="/account/login" className={link}>Log in</Link>
-    </>
+    </div>
   );
 }
